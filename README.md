@@ -4,7 +4,7 @@
 
 Fleet Workshop is a Python application for registering fleet vehicles, opening maintenance work orders, and reserving parts. Its main demo proves that two simultaneous HTTP requests cannot both claim the last brake-pad kit.
 
-**Live demo:** [fleet-workshop-three.vercel.app](https://fleet-workshop-three.vercel.app). On the sign-in page, choose **Reviewer** to browse read-only or **Coordinator** to open orders and reserve parts. Visitors share these accounts, so the data may change.
+**Live demo:** [fleet-workshop-three.vercel.app](https://fleet-workshop-three.vercel.app). On the sign-in page, choose **Reviewer** to browse read-only or **Coordinator** to open orders and reserve parts. Visitors share these accounts, so the data may change until it resets each night.
 
 ## Watch the last kit move
 
@@ -70,7 +70,8 @@ docker compose run --rm --no-deps -e DATABASE_URL=$env:NEON_DATABASE_URL web pyt
 ```
 
 4. To show the passwordless demo buttons, add `FLEET_DEMO_SIGN_IN` with the value `1`. Leave it unset anywhere the accounts hold real data.
-5. Deploy with `npx vercel@latest deploy --prod`. The `.vercelignore` file keeps `.env` and `.env.local` out of the upload.
+5. To reset the demo data every night, add `CRON_SECRET`: a random string of at least 16 letters and numbers. Once a day, between 21:00 and 22:00 UTC, Vercel calls `/cron/reset-demo/` with that secret. The app then empties the vehicles, parts and work orders and reseeds them, keeping the accounts. The address answers 404 unless both `FLEET_DEMO_SIGN_IN` and `CRON_SECRET` are set. `python manage.py reset_demo` runs the same reset by hand. [Vercel cron jobs](https://vercel.com/docs/cron-jobs)
+6. Deploy with `npx vercel@latest deploy --prod`. The `.vercelignore` file keeps `.env` and `.env.local` out of the upload.
 
 On Vercel the app trusts its own deployment hostnames and sends cookies only over HTTPS. Neon pauses an idle database after five minutes, so the first request after a quiet spell takes a little longer. Run `migrate` again after pulling a change that adds a migration.
 

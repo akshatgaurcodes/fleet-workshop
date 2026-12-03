@@ -8,6 +8,7 @@ from workshop import api, views
 urlpatterns = [
     path("", views.dashboard, name="dashboard"),
     path("health/", views.health, name="health"),
+    path("cron/reset-demo/", views.reset_demo, name="reset-demo"),
     path("favicon.ico", views.favicon),
     path("login/", views.WorkshopLoginView.as_view(), name="login"),
     path("login/demo/<str:username>/", views.demo_sign_in, name="demo-sign-in"),

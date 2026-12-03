@@ -4,5 +4,6 @@
     "config/wsgi.py": {
       "excludeFiles": "{tests/**,.github/**,Dockerfile,compose.yaml,requirements-dev.txt}"
     }
-  }
+  },
+  "crons": [{ "path": "/cron/reset-demo/", "schedule": "0 21 * * *" }]
 }

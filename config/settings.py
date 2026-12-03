@@ -13,6 +13,7 @@ ALLOWED_HOSTS = os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split("
 ]
 AWS_ALB_HEALTH_CHECK = os.getenv("DJANGO_AWS_ALB_HEALTH_CHECK", "0") == "1"
 DEMO_SIGN_IN = os.getenv("FLEET_DEMO_SIGN_IN", "0") == "1"
+CRON_SECRET = os.getenv("CRON_SECRET", "")
 CSRF_TRUSTED_ORIGINS = [
     origin for origin in os.getenv("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",") if origin
 ]

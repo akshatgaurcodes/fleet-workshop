@@ -1,3 +1,4 @@
+import hmac
 from functools import wraps
 from uuid import uuid4
 
@@ -9,7 +10,7 @@ from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import connection
 from django.db.models import Case, Count, Exists, IntegerField, OuterRef, Q, When
-from django.http import Http404, HttpResponse, HttpResponseBadRequest
+from django.http import Http404, HttpResponse, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.templatetags.static import static
 from django.urls import reverse
@@ -17,7 +18,7 @@ from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from .demo import DEMO_ACCOUNTS, is_shared_demo_account
+from .demo import DEMO_ACCOUNTS, is_shared_demo_account, reset_demo_data
 from .forms import (
     PartQuantityForm,
     PendingPartActionForm,
@@ -109,6 +110,17 @@ def health(request):
     with connection.cursor() as cursor:
         cursor.execute("SELECT 1")
     return HttpResponse("ok", content_type="text/plain")
+
+
+@require_GET
+def reset_demo(request):
+    if not (settings.DEMO_SIGN_IN and settings.CRON_SECRET):
+        raise Http404
+    expected = f"Bearer {settings.CRON_SECRET}".encode()
+    if not hmac.compare_digest(request.headers.get("Authorization", "").encode(), expected):
+        return HttpResponse(status=401)
+    reset_demo_data()
+    return JsonResponse({"reset": True})
 
 
 def _orders_with_shortages():

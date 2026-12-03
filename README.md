@@ -1,5 +1,7 @@
 # Fleet Workshop
 
+[![CI](https://github.com/akshatgaurcodes/fleet-workshop/actions/workflows/ci.yml/badge.svg)](https://github.com/akshatgaurcodes/fleet-workshop/actions/workflows/ci.yml)
+
 Fleet Workshop is a Python application for registering fleet vehicles, opening maintenance work orders, and reserving parts. Its main demo proves that two simultaneous HTTP requests cannot both claim the last brake-pad kit.
 
 ## Watch the last kit move

@@ -1,0 +1,16 @@
+{% extends "workshop/base.html" %}
+{% block title %}New work order{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'work-order-list' %}">← Work orders</a>
+<div class="page-heading"><h1>New work order</h1></div>
+<section class="panel form-panel" aria-label="Work order details">
+  <form method="post" class="stacked-form">
+    {% csrf_token %}
+    {{ form }}
+    <div class="actions">
+      <button class="button primary" type="submit">Create work order</button>
+      <a class="button secondary" href="{% url 'register-vehicle' %}">Register a vehicle</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Workshop overview{% endblock %} · Fleet Workshop</title>
+  <link rel="stylesheet" href="{% static 'workshop/workshop.css' %}">
+  {% block head %}{% endblock %}
+</head>
+<body class="{% if request.user.is_authenticated %}app-body{% else %}guest-body{% endif %}">
+  <a class="skip-link" href="#main">Skip to content</a>
+  {% if request.user.is_authenticated %}
+  <header class="app-rail">
+    <a class="brand" href="{% url 'dashboard' %}">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>Fleet Workshop</span>
+    </a>
+    <nav class="rail-nav" aria-label="Main navigation">
+      <a class="rail-link" href="{% url 'dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}>
+        <span class="icon icon-grid" aria-hidden="true"></span>Overview
+      </a>
+      <a class="rail-link" href="{% url 'work-order-list' %}" {% if request.resolver_match.url_name == 'work-order-list' %}aria-current="page"{% elif 'work-orders/' in request.resolver_match.route %}aria-current="location"{% endif %}>
+        <span class="icon icon-list" aria-hidden="true"></span>Work orders
+      </a>
+      <a class="rail-link" href="{% url 'inventory' %}" {% if request.resolver_match.url_name == 'inventory' %}aria-current="page"{% elif request.resolver_match.url_name == 'receive-inventory' %}aria-current="location"{% endif %}>
+        <span class="icon icon-box" aria-hidden="true"></span>Inventory
+      </a>
+    </nav>
+    <div class="rail-bottom">
+      <nav class="rail-nav rail-tools" aria-label="Tools">
+        <a class="rail-link" href="{% url 'api-docs' %}">
+          <span class="icon icon-code" aria-hidden="true"></span>API docs
+        </a>
+        {% if request.user.is_staff %}
+        <a class="rail-link" href="{% url 'admin:index' %}">
+          <span class="icon icon-shield" aria-hidden="true"></span>Admin
+        </a>
+        {% endif %}
+      </nav>
+      <div class="account">
+        <span class="avatar" aria-hidden="true">{{ request.user.get_username|first|upper }}</span>
+        <span class="account-name">{{ request.user.get_username }}</span>
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button class="sign-out" type="submit" aria-label="Sign out" title="Sign out">
+            <span class="icon icon-exit" aria-hidden="true"></span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </header>
+  {% endif %}
+  <div class="workspace">
+    {% if request.user.is_authenticated %}
+    <div class="utility-bar">
+      <div class="shell utility-content">
+        <span>Workshop</span>
+        <time datetime="{% now 'Y-m-d' %}"><span class="icon icon-calendar" aria-hidden="true"></span>{% now "D, j M Y" %}</time>
+      </div>
+    </div>
+    {% endif %}
+    <main id="main" class="shell main-content" tabindex="-1">
+      {% for message in messages %}
+        <div class="notice {{ message.tags }}" role="{% if message.tags == 'error' %}alert{% else %}status{% endif %}">{{ message }}</div>
+      {% endfor %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>

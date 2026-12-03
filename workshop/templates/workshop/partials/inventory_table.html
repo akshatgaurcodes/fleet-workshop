@@ -1,0 +1,16 @@
+<div class="table-wrap">
+  <table class="inventory-table">
+    <thead><tr><th scope="col">Part</th><th scope="col">Available</th><th scope="col">Reserved</th></tr></thead>
+    <tbody>
+    {% for part in parts %}
+      <tr>
+        <td><strong>{{ part.name }}</strong><span class="row-meta">{{ part.sku }}</span></td>
+        <td><span class="stock {% if part.available == 0 %}stock-empty{% endif %}">{{ part.available }}</span></td>
+        <td>{{ part.reserved }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="3" class="empty">{% if inventory_query %}No parts match your search.{% else %}No parts in inventory.{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>

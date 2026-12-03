@@ -1,0 +1,23 @@
+{% extends "workshop/base.html" %}
+{% load static %}
+{% block title %}Register vehicle{% endblock %}
+{% block head %}<script defer src="{% static 'workshop/vin-lookup.js' %}"></script>{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'dashboard' %}">← Workshop overview</a>
+<div class="page-heading"><h1>Register vehicle</h1></div>
+<section class="panel form-panel" aria-label="Vehicle details">
+  <form method="post" class="stacked-form" id="vehicle-form">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {{ form.vin.as_field_group }}
+    <div class="vin-tools">
+      <button class="button secondary" type="button" id="lookup-vin">Look up VIN</button>
+      <span role="status" id="lookup-result">Optional. You can enter all vehicle details manually.</span>
+    </div>
+    {{ form.make.as_field_group }}
+    {{ form.model.as_field_group }}
+    {{ form.model_year.as_field_group }}
+    <button class="button primary" type="submit">Register vehicle</button>
+  </form>
+</section>
+{% endblock %}

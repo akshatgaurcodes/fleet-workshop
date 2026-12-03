@@ -1,0 +1,49 @@
+<section id="work-orders" class="panel queue" aria-labelledby="queue-title">
+  <div class="panel-heading">
+    <h2 id="queue-title">{{ queue_title }}</h2>
+    <span class="count-label">{{ page.paginator.count }} {{ page.paginator.count|pluralize:"order,orders" }}</span>
+  </div>
+  <nav class="tabs" aria-label="Filter work orders">
+    {% for state, option in filters.items %}
+    <a href="?state={{ state }}" {% if selected == state %}aria-current="page"{% endif %}>{{ option.0 }}</a>
+    {% endfor %}
+  </nav>
+  <div class="table-wrap" role="region" aria-label="Work-order queue" tabindex="0">
+    <table>
+      <thead><tr><th scope="col">Work order</th><th scope="col">Priority</th><th scope="col">Due</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+      {% for order in page %}
+        <tr>
+          <td>
+            <div class="order-cell">
+              <span class="record-icon" aria-hidden="true"><span class="icon icon-list"></span></span>
+              <div>
+                <a class="record-link" href="{% url 'work-order-detail' order.pk %}">{{ order.summary }}</a>
+                <span class="row-meta">{{ order.reference }} <span aria-hidden="true">·</span> {{ order.vehicle }}</span>
+              </div>
+            </div>
+          </td>
+          <td><span class="priority {{ order.priority }}">{{ order.get_priority_display }}</span></td>
+          <td>
+            <time datetime="{{ order.due_date|date:"Y-m-d" }}">{{ order.due_date|date:"j M" }}</time>
+            {% if order.due_date < today and order.status != "completed" and order.status != "cancelled" %}<span class="row-meta overdue">Overdue</span>{% endif %}
+          </td>
+          <td>
+            <span class="pill {{ order.status }}">{{ order.get_status_display }}</span>
+            {% if order.has_pending_parts %}<span class="row-meta shortage">Waiting for parts</span>{% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4" class="empty">No work orders in this view.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if page.has_other_pages %}
+  <nav class="pagination" aria-label="Work order pages">
+    {% if page.has_previous %}<a href="?state={{ selected }}&amp;page={{ page.previous_page_number }}">Previous</a>{% endif %}
+    <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a href="?state={{ selected }}&amp;page={{ page.next_page_number }}">Next</a>{% endif %}
+  </nav>
+  {% endif %}
+</section>

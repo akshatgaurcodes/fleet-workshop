@@ -1,0 +1,60 @@
+{% extends "workshop/base.html" %}
+{% load static %}
+{% block content %}
+<section class="workshop-hero" aria-labelledby="overview-title">
+  <img class="hero-photo" src="{% static 'workshop/fleet-bay.webp' %}" alt="" fetchpriority="high">
+  <div class="hero-content">
+    <h1 id="overview-title">Workshop<br>overview</h1>
+    {% if can_edit %}
+    <div class="actions">
+      <a class="button hero-primary" href="{% url 'create-order' %}"><span class="icon icon-plus" aria-hidden="true"></span>New work order</a>
+      <a class="button hero-secondary" href="{% url 'register-vehicle' %}">Register vehicle</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="metric-grid" aria-label="Workshop totals">
+  <dl class="metric">
+    <dt><span class="metric-icon" aria-hidden="true"><span class="icon icon-list"></span></span>Active work orders</dt>
+    <dd>{{ totals.active }}</dd>
+  </dl>
+  <dl class="metric metric-progress">
+    <dt><span class="metric-icon" aria-hidden="true"><span class="icon icon-clock"></span></span>In progress</dt>
+    <dd>{{ totals.in_progress }}</dd>
+  </dl>
+  <dl class="metric metric-waiting">
+    <dt><span class="metric-icon" aria-hidden="true"><span class="icon icon-box"></span></span>Waiting for parts</dt>
+    <dd>{{ totals.waiting }}</dd>
+  </dl>
+  <dl class="metric metric-overdue">
+    <dt><span class="metric-icon" aria-hidden="true"><span class="icon icon-alert">!</span></span>Overdue</dt>
+    <dd>{{ totals.late }}</dd>
+  </dl>
+</section>
+
+<div class="overview-grid">
+  {% include "workshop/partials/work_order_queue.html" with queue_title="Work orders" %}
+
+  <aside class="sidebar" aria-label="Inventory and recent work">
+    <section id="inventory" class="panel" aria-labelledby="inventory-title">
+      <div class="panel-heading">
+        <h2 id="inventory-title">Parts inventory</h2>
+        {% if next_waiting %}<a class="waiting-link" href="{% url 'work-order-detail' next_waiting.pk %}">Next waiting order</a>{% endif %}
+      </div>
+      {% include "workshop/partials/inventory_table.html" %}
+    </section>
+    {% if recent_closed %}
+    <section class="panel" aria-labelledby="closed-title">
+      <div class="panel-heading"><h2 id="closed-title">Closed orders</h2></div>
+      <ul class="closed-list">
+        {% for order in recent_closed %}
+        <li><a href="{% url 'work-order-detail' order.pk %}">{{ order.reference }} · {{ order.summary }}</a>
+          <span class="pill {{ order.status }}">{{ order.get_status_display }}</span></li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

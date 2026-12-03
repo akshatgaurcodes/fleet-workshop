@@ -1,0 +1,20 @@
+{% extends "workshop/base.html" %}
+{% block title %}Parts inventory{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <h1>Parts inventory</h1>
+  {% if can_receive %}<a class="button primary" href="{% url 'receive-inventory' %}">Receive stock</a>{% endif %}
+</div>
+<section class="panel" aria-labelledby="balances-title">
+  <div class="panel-heading"><h2 id="balances-title">Stock balances</h2></div>
+  <form method="get" action="{% url 'inventory' %}" class="inventory-search" aria-label="Search parts">
+    <label for="inventory-query">Part name or SKU</label>
+    <div class="search-actions">
+      <input id="inventory-query" name="q" type="search" value="{{ inventory_query }}">
+      <button class="button primary" type="submit">Search</button>
+      {% if inventory_query %}<a class="search-clear" href="{% url 'inventory' %}">Clear search</a>{% endif %}
+    </div>
+  </form>
+  {% include "workshop/partials/inventory_table.html" %}
+</section>
+{% endblock %}

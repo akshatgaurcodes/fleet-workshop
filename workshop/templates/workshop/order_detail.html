@@ -1,0 +1,95 @@
+{% extends "workshop/base.html" %}
+{% block title %}{{ order.reference }}{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'work-order-list' %}"><span aria-hidden="true">←</span> Work orders</a>
+<div class="page-heading detail-heading">
+  <div>
+    <p class="page-date">{{ order.reference }}</p>
+    <h1>{{ order.summary }}</h1>
+  </div>
+  <span class="pill {{ order.status }}">{{ order.get_status_display }}</span>
+</div>
+<dl class="order-facts">
+  <div><dt>Vehicle</dt><dd>{{ order.vehicle }} <span class="row-meta">{{ order.vehicle.vin }}</span></dd></div>
+  <div><dt>Priority</dt><dd>{{ order.get_priority_display }}</dd></div>
+  <div><dt>Due date</dt><dd>{{ order.due_date|date:"j M Y" }}</dd></div>
+</dl>
+<div class="overview-grid">
+  <div class="sidebar">
+    <section class="panel" aria-labelledby="reservation-title">
+      <div class="panel-heading"><h2 id="reservation-title">Reservations</h2></div>
+      {% if pending %}
+      <div class="pending-panel">
+        <strong>Waiting for parts</strong>
+        <ul>
+        {% for request_part in pending %}
+          <li>
+            {{ request_part.part.name }} · {{ request_part.quantity }} requested · {{ request_part.part.available }} available
+            {% if can_edit %}
+            <form class="actions" method="post" action="{% url 'manage-pending-part' order.pk %}">
+              {% csrf_token %}
+              <input type="hidden" name="part_id" value="{{ request_part.part_id }}">
+              <button class="button secondary" type="submit" name="action" value="retry" aria-label="Retry reservation for {{ request_part.part.name }}">Retry reservation</button>
+              <button class="button danger" type="submit" name="action" value="remove" aria-label="Remove pending request for {{ request_part.part.name }}">Remove pending request</button>
+            </form>
+            {% endif %}
+          </li>
+        {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+      <div class="table-wrap" role="region" aria-label="Part reservations" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Part</th><th scope="col">Quantity</th><th scope="col">Status</th></tr></thead>
+          <tbody>
+          {% for reservation in reservations %}
+            <tr>
+              <td>{{ reservation.part.name }} <span class="row-meta">{{ reservation.part.sku }}</span></td>
+              <td>{{ reservation.quantity }}</td>
+              <td><span class="pill {{ reservation.status }}">{{ reservation.get_status_display }}</span></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="3" class="empty">This order has no reservations yet.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if can_edit %}
+      <form class="inline-form" method="post" action="{% url 'reserve-order-part' order.pk %}">
+        {% csrf_token %}
+        {{ reserve_form }}
+        <button class="button primary" type="submit">Reserve part</button>
+      </form>
+      {% endif %}
+    </section>
+    {% if can_edit and status_actions %}
+    <section class="panel" aria-labelledby="actions-title">
+      <div class="panel-heading"><h2 id="actions-title">Update work order</h2></div>
+      <form class="actions panel-body" method="post" action="{% url 'change-order-status' order.pk %}">
+        {% csrf_token %}
+        {% for target, label in status_actions %}
+        <button class="button {% if target == 'cancelled' %}danger{% else %}primary{% endif %}" type="submit" name="status" value="{{ target }}">{{ label }}</button>
+        {% endfor %}
+      </form>
+    </section>
+    {% endif %}
+  </div>
+  <section class="panel" aria-labelledby="history-title">
+    <div class="panel-heading"><h2 id="history-title">Activity history</h2></div>
+    <ol class="timeline">
+      {% for event in events %}
+      <li>
+        <strong>{{ event.get_kind_display }}</strong>
+        {% if event.part_name %}<span>{{ event.quantity }} × {{ event.part_name }}</span><span class="row-meta">{{ event.part_sku }}</span>{% endif %}
+        {% if event.to_status %}
+          <span>{% if event.from_status %}{{ event.get_from_status_display }} → {% endif %}{{ event.get_to_status_display }}</span>
+        {% endif %}
+        <span class="row-meta">{{ event.actor.get_username }} · <time datetime="{{ event.created_at|date:'c' }}">{{ event.created_at|date:"j M, H:i" }}</time></span>
+      </li>
+      {% empty %}
+      <li class="muted">No activity recorded yet.</li>
+      {% endfor %}
+    </ol>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "workshop/base.html" %}
+{% block title %}Work orders{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <h1>Work orders</h1>
+  {% if can_edit %}
+  <a class="button primary" href="{% url 'create-order' %}"><span class="icon icon-plus" aria-hidden="true"></span>New work order</a>
+  {% endif %}
+</div>
+{% include "workshop/partials/work_order_queue.html" with queue_title="Order queue" %}
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "workshop/base.html" %}
+{% load static %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<div class="login-layout">
+  <section class="login-panel" aria-labelledby="login-title">
+    <div class="brand login-brand">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>Fleet Workshop</span>
+    </div>
+    <h1 id="login-title">Sign in</h1>
+    <form method="post" class="stacked-form">
+      {% csrf_token %}
+      {{ form }}
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="button primary" type="submit">Sign in to Fleet Workshop</button>
+    </form>
+  </section>
+  <div class="login-photo"><img src="{% static 'workshop/fleet-bay.webp' %}" alt=""></div>
+</div>
+{% endblock %}

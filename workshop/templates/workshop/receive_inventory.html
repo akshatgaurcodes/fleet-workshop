@@ -1,0 +1,30 @@
+{% extends "workshop/base.html" %}
+{% block title %}Receive stock{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'inventory' %}"><span aria-hidden="true">←</span> Parts inventory</a>
+<div class="page-heading"><h1>Receive stock</h1></div>
+<div class="overview-grid">
+  <section class="panel" aria-labelledby="receipt-title">
+    <div class="panel-heading"><h2 id="receipt-title">New receipt</h2></div>
+    <form method="post" class="stacked-form">
+      {% csrf_token %}
+      {{ form }}
+      <button class="button primary" type="submit">Record receipt</button>
+    </form>
+  </section>
+  <section class="panel" aria-labelledby="recent-title">
+    <div class="panel-heading"><h2 id="recent-title">Recent receipts</h2></div>
+    <ol class="timeline">
+      {% for receipt in receipts %}
+      <li>
+        <strong>{{ receipt.part_name }}</strong>
+        <span>{{ receipt.quantity }} received · {{ receipt.part_sku }}</span>
+        <span class="row-meta">{{ receipt.actor.get_username }} · <time datetime="{{ receipt.created_at|date:'c' }}">{{ receipt.created_at|date:"j M, H:i" }}</time></span>
+      </li>
+      {% empty %}
+      <li class="muted">No receipts recorded yet.</li>
+      {% endfor %}
+    </ol>
+  </section>
+</div>
+{% endblock %}

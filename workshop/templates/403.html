@@ -1,0 +1,13 @@
+{% extends "workshop/base.html" %}
+{% block title %}Access denied{% endblock %}
+{% block content %}
+<div class="page-heading"><h1>Access denied</h1></div>
+<section class="panel form-panel" aria-label="Access denied">
+  <div class="panel-body">
+    <p>You don't have access to this page. Only workshop coordinators can change records.</p>
+    <div class="actions">
+      <a class="button primary" href="{% url 'dashboard' %}">Back to the workshop overview</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

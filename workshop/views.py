@@ -231,12 +231,16 @@ def order_detail(request, order_id):
     return _order_page(request, order_id)
 
 
-def _reserve_on_order(request, order_id, part_id, quantity, *, form=None):
+def _back_to_order(request, order_id, exc):
+    messages.error(request, str(exc))
+    return redirect("work-order-detail", order_id=order_id)
+
+
+def _reserve_on_order(request, order_id, part_id, quantity):
     try:
         _, created = reserve_part(order_id, part_id, quantity, request.user)
     except WorkshopError as exc:
-        messages.error(request, str(exc))
-        return _order_page(request, order_id, form=form, status=exc.status)
+        return _back_to_order(request, order_id, exc)
 
     messages.success(request, "Reservation confirmed." if created else "Part already reserved.")
     return redirect("work-order-detail", order_id=order_id)
@@ -249,7 +253,7 @@ def reserve_order_part(request, order_id):
     if not form.is_valid():
         return _order_page(request, order_id, form=form, status=400)
     return _reserve_on_order(
-        request, order_id, form.cleaned_data["part_id"].pk, form.cleaned_data["quantity"], form=form
+        request, order_id, form.cleaned_data["part_id"].pk, form.cleaned_data["quantity"]
     )
 
 
@@ -266,8 +270,7 @@ def manage_pending_part(request, order_id):
     try:
         removed = remove_pending_part(order_id, part_id)
     except WorkshopError as exc:
-        messages.error(request, str(exc))
-        return _order_page(request, order_id, status=exc.status)
+        return _back_to_order(request, order_id, exc)
     messages.success(
         request, "Pending request removed." if removed else "Request already resolved."
     )
@@ -284,8 +287,7 @@ def change_order_status(request, order_id):
     try:
         order = transition_order(order_id, form.cleaned_data["status"], request.user)
     except WorkshopError as exc:
-        messages.error(request, str(exc))
-        return _order_page(request, order_id, status=exc.status)
+        return _back_to_order(request, order_id, exc)
 
     messages.success(request, f"Work order is {order.get_status_display().lower()}.")
     return redirect("work-order-detail", order_id=order_id)

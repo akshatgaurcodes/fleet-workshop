@@ -112,5 +112,8 @@ LOGGING = {
     "formatters": {"plain": {"format": "{asctime} {levelname} {name} {message}", "style": "{"}},
     "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "plain"}},
     "root": {"handlers": ["console"], "level": "WARNING"},
-    "loggers": {"workshop": {"level": os.getenv("DJANGO_LOG_LEVEL", "INFO")}},
+    "loggers": {
+        "workshop": {"level": os.getenv("DJANGO_LOG_LEVEL", "INFO")},
+        "django.request": {"level": "ERROR"},
+    },
 }

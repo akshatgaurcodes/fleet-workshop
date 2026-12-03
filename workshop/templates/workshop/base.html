@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Workshop overview{% endblock %} · Fleet Workshop</title>
   <link rel="stylesheet" href="{% static 'workshop/workshop.css' %}">
+  <script src="{% static 'workshop/confirm.js' %}" defer></script>
   {% block head %}{% endblock %}
 </head>
 <body class="{% if request.user.is_authenticated %}app-body{% else %}guest-body{% endif %}">

@@ -31,8 +31,8 @@ def test_waiting_quantity_survives_a_smaller_retry_and_can_be_retried_in_full(cl
 
     with pytest.raises(WorkshopError, match="waiting for 3"):
         reserve_part(order.pk, part.pk, 3, actor)
-    small_retry = client.post(reservation_url, {"part_id": part.pk, "quantity": 1})
-    assert small_retry.status_code == 409
+    small_retry = client.post(reservation_url, {"part_id": part.pk, "quantity": 1}, follow=True)
+    assert small_retry.redirect_chain == [(f"/work-orders/{order.pk}/", 302)]
     assert b"already waiting for 3" in small_retry.content
     assert PendingPart.objects.get(work_order=order, part=part).quantity == 3
     assert not Reservation.objects.filter(work_order=order, part=part).exists()
@@ -67,8 +67,8 @@ def test_a_pending_request_can_be_removed_without_closing_the_order(client):
     assert order.status == "open"
     assert not PendingPart.objects.filter(work_order=order, part=part).exists()
 
-    stale = client.post(pending_url, {"part_id": part.pk, "action": "retry"})
-    assert stale.status_code == 409
+    stale = client.post(pending_url, {"part_id": part.pk, "action": "retry"}, follow=True)
+    assert b"This pending request is no longer open." in stale.content
     assert not PendingPart.objects.filter(work_order=order, part=part).exists()
     assert not Reservation.objects.filter(work_order=order, part=part).exists()
 

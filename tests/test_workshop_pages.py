@@ -1,3 +1,4 @@
+import logging
 from datetime import timedelta
 from io import StringIO
 
@@ -65,7 +66,8 @@ def test_dashboard_displays_overdue_work_and_persisted_shortage(client):
         reverse("reserve-order-part", args=[order.pk]),
         {"part_id": part.pk, "quantity": 1},
     )
-    assert response.status_code == 409
+    assert response.status_code == 302
+    assert response["Location"] == reverse("work-order-detail", args=[order.pk])
 
     page = client.get(reverse("dashboard"))
     assert page.status_code == 200
@@ -130,8 +132,9 @@ def test_reservation_attempt_on_closed_order_displays_conflict(client):
     result = client.post(
         reverse("reserve-order-part", args=[order.pk]),
         {"part_id": part.pk, "quantity": 1},
+        follow=True,
     )
-    assert result.status_code == 409
+    assert result.redirect_chain == [(reverse("work-order-detail", args=[order.pk]), 302)]
     assert b"This work order is closed." in result.content
 
 
@@ -179,3 +182,46 @@ def test_seeded_dashboard_points_at_the_seeded_waiting_order(client, monkeypatch
 
     page = client.get(reverse("dashboard"))
     assert page.context["next_waiting"] == WorkOrder.objects.get(summary="Inspect rear brake noise")
+
+
+def test_forbidden_page_uses_the_workshop_layout(client):
+    client.force_login(make_reviewer())
+
+    response = client.get(reverse("register-vehicle"))
+    assert response.status_code == 403
+    assert b"You don't have access to this page" in response.content
+    assert b'class="app-rail"' in response.content
+    assert f'href="{reverse("dashboard")}"'.encode() in response.content
+
+
+def test_forbidden_requests_do_not_log_tracebacks(client, caplog):
+    client.force_login(make_reviewer())
+
+    with caplog.at_level(logging.WARNING):
+        assert client.get(reverse("register-vehicle")).status_code == 403
+    assert not [record for record in caplog.records if record.name == "django.request"]
+
+
+def test_cancelling_an_order_asks_for_confirmation(client):
+    order = make_order()
+    client.force_login(make_coordinator())
+
+    page = client.get(reverse("work-order-detail", args=[order.pk])).content.decode()
+    assert 'value="cancelled" data-confirm="Cancel ' in page
+    assert 'value="in_progress" data-confirm' not in page
+    assert "workshop/confirm" in page
+
+
+def test_a_rejected_order_action_returns_to_a_page_that_is_safe_to_refresh(client):
+    order = make_order()
+    client.force_login(make_coordinator())
+    detail = reverse("work-order-detail", args=[order.pk])
+
+    rejected = client.post(
+        reverse("change-order-status", args=[order.pk]), {"status": "completed"}, follow=True
+    )
+    assert rejected.redirect_chain == [(detail, 302)]
+    assert b"cannot move to completed" in rejected.content
+
+    order.refresh_from_db()
+    assert order.status == "open"

@@ -68,7 +68,7 @@
       <form class="actions panel-body" method="post" action="{% url 'change-order-status' order.pk %}">
         {% csrf_token %}
         {% for target, label in status_actions %}
-        <button class="button {% if target == 'cancelled' %}danger{% else %}primary{% endif %}" type="submit" name="status" value="{{ target }}">{{ label }}</button>
+        <button class="button {% if target == 'cancelled' %}danger{% else %}primary{% endif %}" type="submit" name="status" value="{{ target }}"{% if target == 'cancelled' %} data-confirm="Cancel {{ order.reference }}? Its reserved parts go back to stock, and a cancelled order cannot be reopened."{% endif %}>{{ label }}</button>
         {% endfor %}
       </form>
     </section>

@@ -43,6 +43,17 @@ Sign in as `coordinator` with `FLEET_COORDINATOR_PASSWORD`, or as `reviewer` wit
 
 Use **Inventory → Receive stock** to replenish an existing SKU. Each receipt records its quantity, coordinator, and catalog labels. On a waiting order, **Retry reservation** uses the saved part and quantity. To correct a pending request, remove it and enter the new quantity.
 
+## Share it with a Cloudflare Quick Tunnel
+
+To show the running app to someone else, start the optional `tunnel` service. It runs Cloudflare's `cloudflared` image and gives the app a temporary public HTTPS address on `trycloudflare.com`. No Cloudflare account is needed. `.env.example` already allows that host and its HTTPS origin; copy those two lines into an existing `.env`.
+
+```powershell
+docker compose --profile tunnel up -d --wait
+docker compose logs tunnel | Select-String "trycloudflare.com"
+```
+
+The address changes every time the tunnel restarts and works only while this machine and Docker are running. Cloudflare intends Quick Tunnels for testing and gives them no uptime guarantee. Stop sharing with `docker compose stop tunnel`. [Quick Tunnels](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/trycloudflare/)
+
 ## Why PostgreSQL matters
 
 ```mermaid

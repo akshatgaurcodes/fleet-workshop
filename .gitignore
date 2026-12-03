@@ -6,3 +6,6 @@ __pycache__/
 staticfiles/
 .coverage
 *.log
+
+.vercel
+.env*

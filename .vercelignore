@@ -3,3 +3,5 @@
 .ruff_cache/
 .pytest_cache/
 staticfiles/
+.env.local
+.vercel/

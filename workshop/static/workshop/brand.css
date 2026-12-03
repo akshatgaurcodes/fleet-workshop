@@ -1,0 +1,28 @@
+.brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: .01em; }
+.brand-mark {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: end;
+  justify-content: center;
+  gap: 2.5px;
+  padding-bottom: 9px;
+  flex: 0 0 auto;
+  border-radius: 6px;
+  background: #16181c;
+  color: #fff;
+}
+.brand-mark i { display: block; height: 7px; width: 3px; background: currentColor; border-radius: 1px; transform: skewX(-14deg); }
+.brand-mark i:nth-child(2) { height: 11px; }
+.brand-mark i:nth-child(3) { height: 15px; }
+.app-rail .brand-mark, .on-dark .brand-mark { background: #fff; color: #16181c; }
+.brand-tag {
+  padding: 2px 8px;
+  border: 1px solid #ffffff40;
+  border-radius: 3px;
+  color: #d4d5d8;
+  font-size: .66rem;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}

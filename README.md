@@ -4,6 +4,8 @@
 
 Fleet Workshop is a Python application for registering fleet vehicles, opening maintenance work orders, and reserving parts. Its main demo proves that two simultaneous HTTP requests cannot both claim the last brake-pad kit.
 
+**Live demo:** [fleet-workshop-three.vercel.app](https://fleet-workshop-three.vercel.app). On the sign-in page, choose **Reviewer** to browse read-only or **Coordinator** to open orders and reserve parts. Visitors share these accounts, so the data may change.
+
 ## Watch the last kit move
 
 | Step | On hand | Reserved | Available |
@@ -39,7 +41,7 @@ docker compose exec web python manage.py demo_last_kit
 | Swagger UI | [localhost:8090/api/docs/](http://localhost:8090/api/docs/) |
 | OpenAPI schema | [localhost:8090/api/schema/](http://localhost:8090/api/schema/) |
 
-Sign in as `coordinator` with `FLEET_COORDINATOR_PASSWORD`, or as `reviewer` with `FLEET_REVIEWER_PASSWORD`. Both values come from the local `.env`. The reviewer can browse the workshop but cannot change records. The coordinator uses the workshop forms for work-order actions and Admin for vehicle and part catalog records. Change `FLEET_PORT` in `.env` if 8090 is in use. The web port binds to loopback, and PostgreSQL stays on the Compose network.
+Sign in as `coordinator` with `FLEET_COORDINATOR_PASSWORD`, or as `reviewer` with `FLEET_REVIEWER_PASSWORD`. Both values come from the local `.env`. Set `FLEET_DEMO_SIGN_IN=1` there to add one-click sign-in buttons for both accounts. The reviewer can browse the workshop but cannot change records. The coordinator uses the workshop forms for work-order actions and Admin for vehicle and part catalog records. Change `FLEET_PORT` in `.env` if 8090 is in use. The web port binds to loopback, and PostgreSQL stays on the Compose network.
 
 Use **Inventory → Receive stock** to replenish an existing SKU. Each receipt records its quantity, coordinator, and catalog labels. On a waiting order, **Retry reservation** uses the saved part and quantity. To correct a pending request, remove it and enter the new quantity.
 
@@ -67,7 +69,8 @@ docker compose run --rm --no-deps -e DATABASE_URL=$env:NEON_DATABASE_URL web pyt
 docker compose run --rm --no-deps -e DATABASE_URL=$env:NEON_DATABASE_URL web python manage.py seed_demo
 ```
 
-4. Deploy with `npx vercel@latest deploy --prod`. The `.vercelignore` file keeps `.env` and `.env.local` out of the upload.
+4. To show the passwordless demo buttons, add `FLEET_DEMO_SIGN_IN` with the value `1`. Leave it unset anywhere the accounts hold real data.
+5. Deploy with `npx vercel@latest deploy --prod`. The `.vercelignore` file keeps `.env` and `.env.local` out of the upload.
 
 On Vercel the app trusts its own deployment hostnames and sends cookies only over HTTPS. Neon pauses an idle database after five minutes, so the first request after a quiet spell takes a little longer. Run `migrate` again after pulling a change that adds a migration.
 

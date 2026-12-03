@@ -12,6 +12,7 @@ ALLOWED_HOSTS = os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split("
     if (host := os.getenv(name))
 ]
 AWS_ALB_HEALTH_CHECK = os.getenv("DJANGO_AWS_ALB_HEALTH_CHECK", "0") == "1"
+DEMO_SIGN_IN = os.getenv("FLEET_DEMO_SIGN_IN", "0") == "1"
 CSRF_TRUSTED_ORIGINS = [
     origin for origin in os.getenv("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",") if origin
 ]
@@ -49,12 +50,14 @@ WSGI_APPLICATION = "config.wsgi.application"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [BASE_DIR / "templates"],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "workshop.demo.shared_demo_account",
             ]
         },
     }
@@ -132,11 +135,28 @@ REST_FRAMEWORK = {
 }
 SPECTACULAR_SETTINGS = {
     "TITLE": "Fleet Workshop API",
-    "DESCRIPTION": "Vehicles, work orders, and transactional parts reservations.",
+    "DESCRIPTION": """Vehicles, work orders, and transactional parts reservations.
+
+**Authentication.** Sign in to the workshop and **Try it out** uses that session. \
+Scripts send `Authorization: Token <key>`; use **Authorize** to try a token here.
+
+**Errors.** Failed requests return `{"code", "message"}`, for example \
+`409 insufficient_stock` when the last part is already reserved. \
+Validation errors add the rejected `fields`.
+
+**Pages.** Lists return 25 items as `{"count", "next", "previous", "results"}`. \
+Use `?page=` and `?page_size=` (up to 100).""",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "SWAGGER_UI_DIST": "SIDECAR",
-    "SWAGGER_UI_FAVICON_HREF": "SIDECAR",
+    "SWAGGER_UI_SETTINGS": {
+        "deepLinking": True,
+        "persistAuthorization": True,
+        "displayRequestDuration": True,
+        "filter": True,
+        "docExpansion": "list",
+        "defaultModelsExpandDepth": 0,
+    },
     "ENUM_NAME_OVERRIDES": {
         "WorkOrderStatus": "workshop.models.WORK_ORDER_STATUS_CHOICES",
         "ReservationStatus": "workshop.models.RESERVATION_STATUS_CHOICES",

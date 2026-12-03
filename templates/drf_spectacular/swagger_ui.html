@@ -1,0 +1,33 @@
+{% extends "drf_spectacular/swagger_ui.html" %}
+{% load static %}
+
+{% block head %}
+<title>API docs · Fleet Workshop</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="{% static 'workshop/favicon.svg' %}" type="image/svg+xml">
+<link rel="stylesheet" href="{{ swagger_ui_css }}">
+<link rel="stylesheet" href="{% static 'workshop/brand.css' %}">
+<link rel="stylesheet" href="{% static 'workshop/swagger.css' %}">
+{% endblock %}
+
+{% block body %}
+<header class="docs-header">
+  <a class="brand on-dark" href="{% url 'dashboard' %}">
+    <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span>Fleet Workshop</span>
+    <span class="brand-tag">API</span>
+  </a>
+  <nav class="docs-links" aria-label="API docs">
+    {% if user.is_authenticated %}
+    <span class="docs-session">Signed in as <strong>{{ user.get_username }}</strong>. Try it out uses this session.</span>
+    {% else %}
+    <a href="{% url 'login' %}?next={{ request.path|urlencode }}">Sign in to try requests</a>
+    {% endif %}
+    <a class="docs-button" href="{% url 'dashboard' %}">Back to workshop</a>
+  </nav>
+</header>
+<main class="docs-main">
+{{ block.super }}
+</main>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:"Fleet Workshop admin" }}{% endblock %}
+
+{% block dark-mode-vars %}{% endblock %}
+
+{% block responsive %}
+{{ block.super }}
+<link rel="icon" href="{% static 'workshop/favicon.svg' %}" type="image/svg+xml">
+<link rel="stylesheet" href="{% static 'workshop/brand.css' %}">
+<link rel="stylesheet" href="{% static 'workshop/admin.css' %}">
+{% endblock %}
+
+{% block branding %}
+<a class="brand on-dark" href="{% url 'admin:index' %}">
+  <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+  <span>Fleet Workshop</span>
+  <span class="brand-tag">Admin</span>
+</a>
+{% endblock %}
+
+{% block welcome-msg %}
+<span class="signed-in">Signed in as <strong>{% firstof user.get_short_name user.get_username %}</strong></span>
+{% endblock %}
+
+{% block userlinks %}
+{% if site_url %}<a class="header-button" href="{{ site_url }}">Back to workshop</a>{% endif %}
+{% if user.has_usable_password and not shared_demo_account %}
+<a href="{% url 'admin:password_change' %}">Change password</a>
+{% endif %}
+<form id="logout-form" method="post" action="{% url 'admin:logout' %}">
+  {% csrf_token %}
+  <button type="submit">Log out</button>
+</form>
+{% endblock %}
+
+{% block nav-global %}{% endblock %}

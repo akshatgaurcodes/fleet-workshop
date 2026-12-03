@@ -1,5 +1,5 @@
 from django.contrib import admin
-from django.contrib.auth.views import LoginView, LogoutView
+from django.contrib.auth.views import LogoutView
 from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
@@ -9,7 +9,8 @@ urlpatterns = [
     path("", views.dashboard, name="dashboard"),
     path("health/", views.health, name="health"),
     path("favicon.ico", views.favicon),
-    path("login/", LoginView.as_view(template_name="workshop/login.html"), name="login"),
+    path("login/", views.WorkshopLoginView.as_view(), name="login"),
+    path("login/demo/<str:username>/", views.demo_sign_in, name="demo-sign-in"),
     path("logout/", LogoutView.as_view(), name="logout"),
     path("vehicles/new/", views.register_vehicle, name="register-vehicle"),
     path("inventory/", views.inventory, name="inventory"),
@@ -26,6 +27,7 @@ urlpatterns = [
     path(
         "work-orders/<int:order_id>/status/", views.change_order_status, name="change-order-status"
     ),
+    path("admin/password_change/", views.admin_password_change),
     path("admin/", admin.site.urls),
     path("api-auth/", include("rest_framework.urls")),
     path("api/schema/", SpectacularAPIView.as_view(), name="api-schema"),

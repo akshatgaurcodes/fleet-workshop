@@ -15,6 +15,24 @@
       <input type="hidden" name="next" value="{{ next }}">
       <button class="button primary" type="submit">Sign in to Fleet Workshop</button>
     </form>
+    {% if demo_accounts %}
+    <section class="demo-sign-in" aria-labelledby="demo-title">
+      <h2 id="demo-title">Try the demo</h2>
+      <p>Sign in without a password. Other visitors use the same accounts, so the data may change.</p>
+      <div class="demo-buttons">
+        <form method="post" action="{% url 'demo-sign-in' 'reviewer' %}">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ next }}">
+          <button class="button secondary" type="submit">Reviewer <small>read-only</small></button>
+        </form>
+        <form method="post" action="{% url 'demo-sign-in' 'coordinator' %}">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ next }}">
+          <button class="button secondary" type="submit">Coordinator <small>can edit</small></button>
+        </form>
+      </div>
+    </section>
+    {% endif %}
   </section>
   <div class="login-photo"><img src="{% static 'workshop/fleet-bay.webp' %}" alt=""></div>
 </div>

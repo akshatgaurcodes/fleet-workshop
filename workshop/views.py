@@ -1,19 +1,23 @@
 from functools import wraps
 from uuid import uuid4
 
-from django.contrib import messages
-from django.contrib.auth.views import redirect_to_login
+from django.conf import settings
+from django.contrib import admin, messages
+from django.contrib.auth import get_user_model, login
+from django.contrib.auth.views import LoginView, redirect_to_login
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import connection
 from django.db.models import Case, Count, Exists, IntegerField, OuterRef, Q, When
-from django.http import HttpResponse, HttpResponseBadRequest
+from django.http import Http404, HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.templatetags.static import static
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
+from .demo import DEMO_ACCOUNTS, is_shared_demo_account
 from .forms import (
     PartQuantityForm,
     PendingPartActionForm,
@@ -66,6 +70,33 @@ def workshop_access(permission, *, login_return=None):
         return wrapper
 
     return decorator
+
+
+class WorkshopLoginView(LoginView):
+    template_name = "workshop/login.html"
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(demo_accounts=settings.DEMO_SIGN_IN, **kwargs)
+
+
+@require_POST
+def demo_sign_in(request, username):
+    if not settings.DEMO_SIGN_IN or username not in DEMO_ACCOUNTS:
+        raise Http404
+    user = get_object_or_404(get_user_model(), username=username, is_active=True)
+    login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+    destination = request.POST.get("next", "")
+    if not url_has_allowed_host_and_scheme(
+        destination, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    ):
+        destination = reverse("dashboard")
+    return redirect(destination)
+
+
+def admin_password_change(request):
+    if is_shared_demo_account(request.user):
+        raise PermissionDenied
+    return admin.site.admin_view(admin.site.password_change)(request)
 
 
 @require_GET

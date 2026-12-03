@@ -8,7 +8,7 @@ validate_vin = RegexValidator(VIN_PATTERN, "Enter a 17-character VIN using valid
 
 
 class Vehicle(models.Model):
-    vin = models.CharField(max_length=17, unique=True, validators=[validate_vin])
+    vin = models.CharField("VIN", max_length=17, unique=True, validators=[validate_vin])
     make = models.CharField(max_length=60)
     model = models.CharField(max_length=70)
     model_year = models.PositiveSmallIntegerField(
@@ -54,7 +54,7 @@ class WorkOrder(models.Model):
 
 
 class Part(models.Model):
-    sku = models.CharField(max_length=40, unique=True)
+    sku = models.CharField("SKU", max_length=40, unique=True)
     name = models.CharField(max_length=100)
     on_hand = models.PositiveIntegerField(default=0)
     reserved = models.PositiveIntegerField(default=0)
@@ -105,7 +105,7 @@ class StockReceipt(models.Model):
     part = models.ForeignKey(Part, on_delete=models.PROTECT, related_name="stock_receipts")
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
     quantity = models.PositiveIntegerField()
-    part_sku = models.CharField(max_length=40)
+    part_sku = models.CharField("part SKU", max_length=40)
     part_name = models.CharField(max_length=100)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -146,7 +146,7 @@ class AuditEvent(models.Model):
     work_order = models.ForeignKey(WorkOrder, on_delete=models.PROTECT, related_name="events")
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
     part = models.ForeignKey(Part, null=True, blank=True, on_delete=models.PROTECT)
-    part_sku = models.CharField(max_length=40, null=True, blank=True)
+    part_sku = models.CharField("part SKU", max_length=40, null=True, blank=True)
     part_name = models.CharField(max_length=100, null=True, blank=True)
     quantity = models.PositiveIntegerField(null=True, blank=True)
     kind = models.CharField(max_length=20, choices=Kind.choices)

@@ -7,7 +7,6 @@ class VehicleForm(forms.ModelForm):
     class Meta:
         model = Vehicle
         fields = ["vin", "make", "model", "model_year"]
-        labels = {"vin": "VIN"}
 
     def clean_vin(self):
         return self.cleaned_data["vin"].upper()

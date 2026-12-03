@@ -23,9 +23,11 @@ def test_sidebar_links_to_dedicated_work_order_and_inventory_pages(client):
 
 
 def test_work_order_page_filters_queue_and_marks_sidebar_link_current(client):
-    open_order, completed = make_order(), make_order()
+    open_order, completed, cancelled = make_order(), make_order(), make_order()
     completed.status = "completed"
     completed.save(update_fields=["status"])
+    cancelled.status = "cancelled"
+    cancelled.save(update_fields=["status"])
     client.force_login(make_reviewer())
 
     active_page = client.get("/work-orders/")
@@ -33,9 +35,10 @@ def test_work_order_page_filters_queue_and_marks_sidebar_link_current(client):
     assert [order.pk for order in active_page.context["page"]] == [open_order.pk]
     assert b'href="/work-orders/" aria-current="page"' in active_page.content
 
-    completed_page = client.get("/work-orders/", {"state": "completed"})
-    assert completed_page.status_code == 200
-    assert [order.pk for order in completed_page.context["page"]] == [completed.pk]
+    closed_page = client.get("/work-orders/", {"state": "closed"})
+    assert closed_page.status_code == 200
+    assert {order.pk for order in closed_page.context["page"]} == {completed.pk, cancelled.pk}
+    assert b">Closed</a>" in closed_page.content
 
 
 @pytest.mark.parametrize("query", ["PAD-KIT", "brake pads"])
@@ -225,3 +228,30 @@ def test_a_rejected_order_action_returns_to_a_page_that_is_safe_to_refresh(clien
 
     order.refresh_from_db()
     assert order.status == "open"
+
+
+def test_favicon_is_served_for_every_page(client):
+    response = client.get("/favicon.ico")
+    assert response.status_code == 302
+    assert response["Location"].startswith("/static/workshop/favicon.")
+    assert response["Location"].endswith(".svg")
+
+    page = client.get(reverse("login")).content.decode()
+    assert '<link rel="icon" href="/static/workshop/favicon.' in page
+
+
+def test_vin_and_sku_are_labelled_in_capitals(client, admin_client):
+    from workshop.models import Vehicle
+
+    vehicle = make_order().vehicle
+    client.force_login(make_coordinator())
+
+    duplicate = client.post(
+        reverse("register-vehicle"),
+        {"vin": vehicle.vin, "make": "Ford", "model": "Transit", "model_year": 2021},
+    )
+    assert b"Vehicle with this VIN already exists." in duplicate.content
+    assert Vehicle.objects.filter(vin=vehicle.vin).count() == 1
+
+    part_form = admin_client.get("/admin/workshop/part/add/").content
+    assert b">SKU:</label>" in part_form

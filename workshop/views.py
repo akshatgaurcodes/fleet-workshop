@@ -9,6 +9,7 @@ from django.db import connection
 from django.db.models import Case, Count, Exists, IntegerField, OuterRef, Q, When
 from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
+from django.templatetags.static import static
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
@@ -37,7 +38,7 @@ from .services import (
 
 ORDER_FILTERS = {
     "active": ("Active", ACTIVE_STATUSES),
-    "completed": ("Completed", (WorkOrder.Status.COMPLETED,)),
+    "closed": ("Closed", (WorkOrder.Status.COMPLETED, WorkOrder.Status.CANCELLED)),
     "all": ("All orders", WorkOrder.Status.values),
 }
 STATUS_ACTIONS = {
@@ -65,6 +66,11 @@ def workshop_access(permission, *, login_return=None):
         return wrapper
 
     return decorator
+
+
+@require_GET
+def favicon(request):
+    return redirect(static("workshop/favicon.svg"))
 
 
 @require_GET

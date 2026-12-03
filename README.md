@@ -54,6 +54,21 @@ docker compose logs tunnel | Select-String "trycloudflare.com"
 
 The address changes every time the tunnel restarts and works only while this machine and Docker are running. Cloudflare intends Quick Tunnels for testing and gives them no uptime guarantee. Stop sharing with `docker compose stop tunnel`. [Quick Tunnels](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/trycloudflare/)
 
+## Deploy on Vercel with Neon
+
+Vercel runs the app as one Python function and serves the collected static files from its CDN. Neon provides the PostgreSQL database. The app reads `DATABASE_URL` when it is set, including `sslmode` and other query parameters. [Django on Vercel](https://vercel.com/docs/frameworks/full-stack/django) · [Neon connection strings](https://neon.com/docs/connect/connect-from-any-app)
+
+1. Create a Neon project and copy its direct (non-pooled) connection string.
+2. Import this repository into Vercel. Set `DATABASE_URL` to the Neon connection string and `DJANGO_SECRET_KEY` to a new random secret for Production and Preview.
+3. Create the tables and the demo data from this machine. Put the Neon connection string in `$env:NEON_DATABASE_URL` first.
+
+```powershell
+docker compose run --rm --no-deps -e DATABASE_URL=$env:NEON_DATABASE_URL web python manage.py migrate
+docker compose run --rm --no-deps -e DATABASE_URL=$env:NEON_DATABASE_URL web python manage.py seed_demo
+```
+
+On Vercel the app trusts its own deployment hostnames and sends cookies only over HTTPS. Every push to `main` redeploys. Neon pauses an idle database after five minutes, so the first request after a quiet spell takes a little longer. Run `migrate` again after pulling a change that adds a migration.
+
 ## Why PostgreSQL matters
 
 ```mermaid

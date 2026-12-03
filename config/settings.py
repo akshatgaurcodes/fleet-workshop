@@ -1,16 +1,24 @@
 import os
 from pathlib import Path
+from urllib.parse import parse_qsl, unquote, urlsplit
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+ON_VERCEL = "VERCEL" in os.environ
 SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 DEBUG = os.getenv("DJANGO_DEBUG", "0") == "1"
-ALLOWED_HOSTS = os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
+ALLOWED_HOSTS = os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") + [
+    host
+    for name in ("VERCEL_PROJECT_PRODUCTION_URL", "VERCEL_BRANCH_URL", "VERCEL_URL")
+    if (host := os.getenv(name))
+]
 AWS_ALB_HEALTH_CHECK = os.getenv("DJANGO_AWS_ALB_HEALTH_CHECK", "0") == "1"
 CSRF_TRUSTED_ORIGINS = [
     origin for origin in os.getenv("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",") if origin
 ]
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
-SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = os.getenv("DJANGO_SECURE_COOKIES", "0") == "1"
+SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = (
+    os.getenv("DJANGO_SECURE_COOKIES", "1" if ON_VERCEL else "0") == "1"
+)
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -51,15 +59,43 @@ TEMPLATES = [
         },
     }
 ]
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.postgresql",
+
+
+def database_from_url(url):
+    parts = urlsplit(url)
+    return {
+        "NAME": unquote(parts.path.lstrip("/")),
+        "USER": unquote(parts.username or ""),
+        "PASSWORD": unquote(parts.password or ""),
+        "HOST": parts.hostname,
+        "PORT": str(parts.port or 5432),
+        "OPTIONS": dict(parse_qsl(parts.query)),
+    }
+
+
+def database_from_environment():
+    if url := os.getenv("DATABASE_URL"):
+        return database_from_url(url)
+    return {
         "NAME": os.getenv("POSTGRES_DB", "fleet"),
         "USER": os.getenv("POSTGRES_USER", "fleet"),
         "PASSWORD": os.environ["POSTGRES_PASSWORD"],
         "HOST": os.getenv("POSTGRES_HOST", "db"),
         "PORT": os.getenv("POSTGRES_PORT", "5432"),
-        "OPTIONS": {"connect_timeout": 5, "options": "-c lock_timeout=10000"},
+        "OPTIONS": {},
+    }
+
+
+database = database_from_environment()
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.postgresql",
+        **database,
+        "OPTIONS": {
+            "connect_timeout": 5,
+            "options": "-c lock_timeout=10000",
+            **database["OPTIONS"],
+        },
     }
 }
 AUTH_PASSWORD_VALIDATORS = [
